@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxb8jP1jdyhiv4LvH9N9gQVb627nFXrIspLMpZ104tta5vTxeo8ZMo-9i5vnC6Bpgfh/exec";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxcJwszmPn3aVuPj6z8yt1p6TR2LjrBXjk0eXYYOjLGRMu0xMOzkuTcLntl9JPBGUkA/exec";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -414,10 +414,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.13-3';
+const APP_VERSION = '2026.12.13-4';
 const APP_DATE = '13/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1163,7 +1163,7 @@ function viewCfg() {
   <div class="sw">${THEME_PRESETS.map(([n, c]) => `<button type="button" class="swb${t.mau.toLowerCase() === c ? ' on' : ''}" data-swatch="${c}" style="--c:${c}" title="${n}"><i></i><span>${n}</span></button>`).join('')}</div>
   <label for="cf_mau">Màu tự chọn</label><div class="row"><input id="cf_mau" type="color" value="${esc(t.mau)}" style="width:64px;height:44px;padding:4px"><input id="cf_mauhex" value="${esc(t.mau)}" style="width:140px" aria-label="Mã màu"></div>
   <label>Nền màn hình đăng nhập</label><div class="bgp">${[['tuan', 'Tự đổi mỗi tuần'], ...BG_NAMES.map((n, i) => [String(i), n])].map(([k, n]) => `<button type="button" class="bgo${String(t.nen || 'tuan') === k ? ' on' : ''}" data-bgpick="${k}"><i class="${k === 'tuan' ? 'bgauto' : 'login2 bgw' + k}"><span class="l2bg"></span></i><span>${n}</span></button>`).join('')}</div>
-  <label for="cf_anh">Link ảnh nền (tuỳ chọn, mỗi dòng 1 link)</label><textarea id="cf_anh" rows="3" placeholder="https://…/nen1.jpg&#10;https://…/nen2.jpg">${esc(t.anh || '')}</textarea>
+  <label for="cf_anh">Link ảnh nền (tuỳ chọn, mỗi dòng 1 link)</label><textarea id="cf_anh" rows="3" placeholder="https://…/nen1.jpg&#10;https://…/nen2.jpg">${esc(t.anh || '')}</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-a="bgSuggest">${ic('plus', 'width:16px;height:16px')}Dùng bộ 8 ảnh gợi ý (bưu chính)</button></div>
   <small class="hint">Có ảnh thì dùng ảnh thay cho mẫu nền. Nhiều ảnh thì mỗi tuần hiện 1 ảnh (tuần này: ảnh số ${bgImgs(t).length ? isoWeek() % bgImgs(t).length + 1 : '–'}). Ảnh ngang, cỡ khoảng 1920×1080, có thể tải lên kho docdon rồi dán link.</small>
   <small class="hint">Tuần này (tuần ${isoWeek()}) đang dùng mẫu <b>${BG_NAMES[isoWeek() % BG_NAMES.length]}</b> nếu để tự đổi.</small>
   <label for="cf_ten">Tên app</label><input id="cf_ten" value="${esc(t.ten)}" maxlength="40">
@@ -1213,10 +1213,57 @@ function applyTheme(t) {
   const v = { '--priBg': t.mau, '--nav': c(Math.min(l * .6, 22)), '--nav2': c(Math.min(l * .75, 28)), '--pri2': c(l + 9), '--pri': `light-dark(${t.mau},${c(68, Math.min(sa, 80))})`, '--priSoft': `light-dark(${c(95, sa * .7)},${c(17, sa * .5)})` };
   const st = document.documentElement.style; for (const k in v) st.setProperty(k, v[k]);
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c(Math.min(l * .6, 22));
+  setAppIcon(t, c(Math.min(l * .6, 22)));
+}
+// ---- Biểu tượng app (favicon, biểu tượng màn hình chính) lấy theo logo ở Cấu hình ----
+let ICON_KEY = '';
+function iconLink(rel, href, sizes) {
+  let el = document.querySelector(`link[rel="${rel}"]`);
+  if (!el) { el = document.createElement('link'); el.rel = rel; document.head.appendChild(el) }
+  if (!el.dataset.goc) el.dataset.goc = el.getAttribute('href') || '';
+  if (sizes) el.setAttribute('sizes', sizes); el.href = href || el.dataset.goc; if (!href && !el.dataset.goc) el.remove();
+}
+// Vẽ logo vào ô vuông có nền (logo không vuông vẫn đẹp). Ảnh không cho đọc (CORS) thì trả null.
+function logoSquare(img, px, bg, pad) {
+  try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = px; const g = cv.getContext('2d');
+    g.fillStyle = bg; g.fillRect(0, 0, px, px);
+    const box = px * (1 - 2 * pad), k = Math.min(box / img.naturalWidth, box / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    g.drawImage(img, (px - w) / 2, (px - h) / 2, w, h); return cv.toDataURL('image/png');
+  } catch (e) { return null }
+}
+function setManifest(t, i192, i512, mask, col) {
+  const el = document.querySelector('link[rel="manifest"]'); if (!el) return;
+  if (!el.dataset.goc) el.dataset.goc = el.getAttribute('href') || '';
+  if (!i192) { el.href = el.dataset.goc; return }
+  const base = new URL('./', location.href).href, ten = t.ten || THEME_DEF.ten;
+  const mf = { id: base, name: ten, short_name: ten.length > 12 ? ten.split(/\s+/).slice(-2).join(' ') : ten, start_url: base + 'index.html?src=pwa', scope: base, display: 'standalone', orientation: 'portrait', background_color: col, theme_color: col, lang: 'vi',
+    icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: mask, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
+  el.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(mf));
+}
+function setAppIcon(t, col) {
+  const logo = /^https:\/\//.test(t.logo || '') ? t.logo : '', key = logo + '|' + col + '|' + t.ten;
+  if (key === ICON_KEY) return; ICON_KEY = key;
+  if (!logo) { iconLink('icon'); iconLink('apple-touch-icon'); setManifest(t); return }
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
+  img.onload = () => {
+    if (ICON_KEY !== key) return;
+    const i192 = logoSquare(img, 192, '#fff', .08), i512 = logoSquare(img, 512, '#fff', .08), mask = logoSquare(img, 512, '#fff', .2), i180 = logoSquare(img, 180, '#fff', .08), i64 = logoSquare(img, 64, '#fff', .02);
+    if (i192) { iconLink('icon', i64, '64x64'); iconLink('apple-touch-icon', i180, '180x180'); setManifest(t, i192, i512, mask, col) }
+    else { iconLink('icon', logo, 'any'); iconLink('apple-touch-icon', logo, 'any'); setManifest(t, logo, logo, logo, col) }
+  };
+  img.onerror = () => {
+    if (ICON_KEY !== key) return;
+    // Ảnh không cho đọc theo CORS: dùng thẳng link logo (trình duyệt vẫn hiện được)
+    const im2 = new Image(); im2.onload = () => { if (ICON_KEY !== key) return; iconLink('icon', logo, 'any'); iconLink('apple-touch-icon', logo, 'any'); setManifest(t, logo, logo, logo, col) }; im2.src = logo;
+  };
+  img.src = logo;
 }
 function setTheme(t) { if (!t) return; S.theme = Object.assign({}, THEME_DEF, t); ls.set('dd_theme', S.theme); applyTheme(S.theme) }
 function loadTheme() { api('getTheme').then(t => { const old = JSON.stringify(TH()); setTheme(t); if (JSON.stringify(TH()) !== old && !S.user) render() }).catch(() => {}) }
 // ---- Nền màn hình: mỗi tuần một mẫu (hoặc cố định một mẫu ở Cấu hình) ----
+// Ảnh nền gợi ý (Unsplash, miễn phí): giao hàng, bưu kiện, thư, cảng
+const BG_GOI_Y = ['1566576721346-d4a3b4eaeb55', '1580674285054-bed31e145f59', '1620455800201-7f00aeef12ed', '1543499459-d1460946bdc6', '1766040923580-16ad32fae8b4', '1607130232670-52123ba5be5c', '1559057287-ce0f595679a8', '1578575437130-527eed3abbec'];
 const BG_NAMES = ['Ánh sáng', 'Sọc chéo', 'Chấm bi', 'Sóng tròn', 'Lưới', 'Cực quang'];
 const isoWeek = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7) };
 const bgImgs = (t = TH()) => String(t.anh || '').split(/[\s,]+/).filter(x => /^https:\/\//.test(x));
@@ -1669,6 +1716,7 @@ document.addEventListener('click', async e => {
     case 'a2Copy': { const ok = await copyText(location.href.split('#')[0]); toast(ok ? 'Đã chép link. Dán vào Safari/Chrome để mở.' : 'Không chép được, hãy chép link trên thanh địa chỉ.', !ok); break }
     case 'a2Install': { const ev = A2.ev; if (!ev) { a2Show(true); break } A2.ev = null; a2Hide(); try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') ls.set('dd_a2hs_done', true); else ls.set('dd_a2hs_until', Date.now() + 3 * 864e5) } catch (x) { a2Show(true) } break }
     case 'callBT': case 'zaloBT': { const p = normPhone(($('f_SdtBuuTa') || {}).value); if (!/^0\d{9,10}$/.test(p)) { toast('Chưa có số điện thoại bưu tá', 1); break } if (d.a === 'callBT') launchApp('tel:' + p); else chatApp('zalo', zaloPhone(p)); break }
+    case 'bgSuggest': { const el = $('cf_anh'); if (!el) break; el.value = BG_GOI_Y.map(x => `https://images.unsplash.com/photo-${x}?w=1920&h=1080&fit=crop&q=80`).join('\n'); el.dispatchEvent(new Event('input', { bubbles: true })); toast('Đã điền 8 ảnh gợi ý. Bấm Lưu cấu hình để áp dụng.'); break }
     case 'bmCopy': { const ok = await copyText(bookmarklet()); toast(ok ? 'Đã chép mã nút. Làm tiếp theo hướng dẫn bên dưới.' : 'Không chép được mã nút', !ok); break }
     case 'grab': grabData(); break;
     case 'saveCfg': { readCfg(); try { setTheme(await api('saveTheme', S.token, S.cfgDraft)); S.cfgDraft = null; render(); toast('Đã lưu cấu hình giao diện cho mọi máy') } catch (x) { const m = String(x.message || x); toast(/không hợp lệ: *saveTheme/i.test(m) ? 'Máy chủ Apps Script chưa có bản Code.gs mới (' + APP_VERSION + '). Hãy dán Code.gs mới và triển khai Phiên bản mới rồi lưu lại.' : m.replace(/^Error:\s*/, ''), 1) } break }
