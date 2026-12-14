@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "a8d827f22e";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "fca51956f7";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -425,7 +425,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 const APP_VERSION = '2026.12.13-5';
 const APP_DATE = '13/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -661,7 +661,7 @@ function viewCompose() {
     <div class="card">
       <div class="ch"><span class="step${o.MaVanDon ? ' done' : ''}">${o.MaVanDon ? ic('check', 'width:16px;height:16px') : '1'}</span><div><h2>Dán kết quả tra cứu</h2><p>Bôi đen toàn bộ trang định vị trên bccp, sao chép và dán vào ô dưới</p></div></div>
       <textarea id="raw" class="paste" placeholder="Dán nội dung tra cứu vận đơn vào đây…"></textarea>
-      <div class="row mt"><button class="btn acc" data-a="grab" title="Lấy kết quả tra cứu vừa sao chép trên bccp">${ic('down')}Lấy dữ liệu</button><button class="btn pri" data-a="parse">${ic('clip')}Tự điền thông tin</button><a class="btn ghost" href="https://bccp.vnpost.vn/" target="bccp" rel="noopener">${ic('ext')}Mở bccp.vnpost.vn</a></div><p class="hint" style="margin:8px 0 0">Mẹo: cài nút <b>Gửi sang Đốc đơn</b> (mục <button class="linkbtn" data-view="me">Tôi</button>) để bấm 1 lần trên bccp là tự điền, không cần dán.</p>
+      <div class="row mt"><button class="btn acc" data-a="grab" title="Lấy kết quả tra cứu vừa sao chép trên bccp">${ic('down')}Lấy dữ liệu</button><button class="btn pri" data-a="parse">${ic('clip')}Tự điền thông tin</button>${S.draft && S.draft.MaVanDon ? `<button class="btn" data-a="traceDraft" title="Tra lại vận đơn này trên trang Định vị bccp">${ic('search')}Tra lại trên bccp</button>` : `<a class="btn ghost" href="${TRACE_URL}" target="bccp" rel="noopener">${ic('ext')}Mở Định vị bccp</a>`}</div><p class="hint" style="margin:8px 0 0">Mẹo: cài nút <b>Gửi sang Đốc đơn</b> (mục <button class="linkbtn" data-view="me">Tôi</button>) để bấm 1 lần trên bccp là tự điền, không cần dán.</p>
       <div id="parseInfo">${S.parseInfo || ''}</div>
     </div>
     <div class="card">
@@ -750,7 +750,7 @@ function orderCard(o, admin) {
   ${o.SdtBuuTa || o.BuuTaPhat ? `<div class="btl">${ic('user', 'width:15px;height:15px')}<span>Bưu tá: <b>${esc(o.BuuTaPhat || 'chưa rõ tên')}</b></span>${o.SdtBuuTa ? `<button class="btn sm pri" data-call="${esc(o.SdtBuuTa)}" aria-label="Gọi bưu tá ${esc(o.BuuTaPhat || '')}">${ic('phone', 'width:15px;height:15px')}${esc(phoneFmt(o.SdtBuuTa))}</button>` : ''}</div>` : ''}
   ${o.GhiChu ? `<div class="hint" style="margin:0">Ghi chú: ${esc(o.GhiChu)}</div>` : ''}
   <div class="ft"><select data-status="${esc(o.ID)}" aria-label="Trạng thái đơn ${esc(o.MaVanDon)}">${S.statuses.map(s => `<option${s === o.TrangThai ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
-  <button class="btn sm" data-open="${esc(o.ID)}">${ic('send', 'width:16px;height:16px')}Soạn tin</button>${S.user.VaiTro === 'admin' ? `<button class="btn sm ghost danger" data-del="${esc(o.ID)}" aria-label="Xoá đơn">Xoá</button>` : ''}</div></article>`;
+  <button class="btn sm" data-open="${esc(o.ID)}">${ic('send', 'width:16px;height:16px')}Soạn tin</button><button class="btn sm acc" data-trace="${esc(o.ID)}" title="Tra lại vận đơn này trên trang Định vị bccp và cập nhật trạng thái">${ic('search', 'width:16px;height:16px')}Tra bccp</button>${S.user.VaiTro === 'admin' ? `<button class="btn sm ghost danger" data-del="${esc(o.ID)}" aria-label="Xoá đơn">Xoá</button>` : ''}</div></article>`;
 }
 function filterBar(f, src, idq, admin) {
   const cnt = s => src.filter(o => !s || o.TrangThai === s).length;
@@ -764,7 +764,7 @@ function viewMine() {
   if (isMgr()) return viewAll('Đơn hàng');
   const f = S.filter || (S.filter = { q: '', st: 'Đang đốc', nv: '' });
   const list = S.orders.filter(o => match(o, f));
-  return `${head('Đơn của tôi', 'Theo dõi và cập nhật trạng thái các đơn bạn đã đốc', `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}
+  return `${head('Đơn của tôi', 'Theo dõi và cập nhật trạng thái các đơn bạn đã đốc', `${traceAllBtn(S.orders)}<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}
   ${filterBar(f, S.orders, 'q', false)}<div class="cards">${list.map(o => orderCard(o, false)).join('')}</div>${list.length ? '' : emptyBox(S.orders.length ? 'Không có đơn nào khớp bộ lọc.' : 'Bạn chưa đốc đơn nào. Bấm “Đốc đơn mới” để bắt đầu.')}`;
 }
 // Tài khoản quản lý (admin, lãnh đạo): đơn hàng xếp theo nhóm từng nhân viên. Đã chọn 1 nhân viên thì hiện danh sách thường.
@@ -797,7 +797,7 @@ function viewAll(title = 'Tất cả đơn') {
   const unitNote = isLD() ? (unitOfUser(S.user) ? `<div class="note info" style="margin:0 0 12px">${ic('users')}<span>Bạn đang xem đơn của đơn vị <b>${esc(unitName(S.user))}</b> (${new Set(S.allOrders.map(o => o.NhanVien)).size} nhân viên).</span></div>` : `<div class="note bad" style="margin:0 0 12px">${ic('alert')}<span>Tài khoản lãnh đạo chưa có <b>mã đơn vị</b> nên chưa xem được đơn của nhân viên. Nhờ quản trị viên nhập Mã đơn vị ở menu Tài khoản.</span></div>`) : '';
   const unitSel = units.length > 1 ? `<select id="adv" style="width:auto;margin:0 0 12px" aria-label="Lọc theo đơn vị"><option value="">Tất cả đơn vị (${units.length})</option>${units.map(u => `<option${unitKey(u) === unitKey(f.dv) ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select>` : '';
   const reqBar = isMgr() ? unitNote + unitSel + `<div class="reqbar${f.ld ? ' on' : ''}"><button data-ldreq="1">${ic('alert', 'width:16px;height:16px')}<span>Yêu cầu nhờ lãnh đạo</span><b>${nReq}</b></button>${f.ld ? '<small>Đơn nhân viên đã báo cáo lãnh đạo, đang chờ hỗ trợ. Chọn Soạn tin để gửi tiếp bằng thông tin của bạn.</small>' : ''}</div>` : '';
-  return `${head(title, `${S.allOrders.length} đơn của tất cả tài khoản · lọc theo nhân viên và trạng thái`, `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}${reqBar}${filterBar(Object.assign({}, f, f.ld ? { st: null } : {}), S.allOrders.filter(o => !f.nv || o.NhanVien === f.nv), 'aq', true)}${groupedCards(list, f)}${list.length ? '' : emptyBox('Không có đơn nào khớp bộ lọc.')}`;
+  return `${head(title, `${S.allOrders.length} đơn của tất cả tài khoản · lọc theo nhân viên và trạng thái`, `${traceAllBtn(list)}<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}${reqBar}${filterBar(Object.assign({}, f, f.ld ? { st: null } : {}), S.allOrders.filter(o => !f.nv || o.NhanVien === f.nv), 'aq', true)}${groupedCards(list, f)}${list.length ? '' : emptyBox('Không có đơn nào khớp bộ lọc.')}`;
 }
 
 /* ============ TỔNG QUAN & PHÂN TÍCH ============ */
@@ -1515,6 +1515,11 @@ function doParse(raw) {
             : `Đơn này đã đốc trước đó, trạng thái “${ex.TrangThai}”. bccp chưa có trạng thái mới so với lần trước.`);
         }
       }
+      // Đang mở đúng đơn đã lưu (bấm Soạn tin rồi Lấy dữ liệu / Tra lại): bccp có trạng thái mới thì đổi trạng thái đơn
+      if (r.MaVanDon && S.draft.ID && S.draft.MaVanDon === r.MaVanDon && r.TrangThaiBCCP && r.TrangThaiBCCP !== S.draft.TrangThaiBCCP) {
+        const cu = S.draft.TrangThai; if (r._ttMoi) S.draft.TrangThai = r._ttMoi;
+        info.unshift(`bccp có trạng thái mới “${r.TrangThaiBCCP}”${r._ttMoi && r._ttMoi !== cu ? `: đơn chuyển từ “${cu}” sang “${r._ttMoi}”` : ''}. Bấm Lưu để ghi lại.`);
+      }
       if (r.MaVanDon) { S.draft.BuuTaPhat = ''; S.draft.SdtBuuTa = '' } // dán đơn mới: bỏ bưu tá của lần dán trước
       Object.assign(S.draft, r); const n = Object.keys(r).length;
       S.parseInfo = `<div class="note ${n ? 'ok' : 'bad'}">${ic(n ? 'check' : 'alert')}<span>${n ? `Đã điền ${n} ô. Hãy kiểm tra lại trước khi gửi.` : 'Không nhận ra thông tin nào, hãy nhập tay.'}</span></div>` + info.map(s => `<div class="note ${/Lưu ý|Sau mốc|Không thấy/.test(s) ? 'bad' : 'info'}">${ic('info')}<span>${esc(s)}</span></div>`).join('');
@@ -1573,10 +1578,11 @@ function fillFrom(t) {
   $('raw').value = t; doParse(t);
 }
 function extCard() {
-  const on = hasExt();
-  return `<div class="card mt d-only"><div class="ch"><span class="step${on ? ' done' : ''}">${ic(on ? 'check' : 'down', 'width:16px;height:16px')}</span><div><h2>Tiện ích "Lấy dữ liệu" từ bccp</h2><p>${on ? 'Máy này đã cài tiện ích. Tra cứu xong trên bccp, bấm <b>Lấy dữ liệu</b> ở trang Soạn tin là app tự điền.' : 'Cài 1 lần trên máy tính (Chrome, Edge, Cốc Cốc). Sau đó tra cứu xong trên bccp, sang Đốc đơn bấm <b>Lấy dữ liệu</b> là tự điền, không cần sao chép.'}</p></div></div>
-  ${on ? '' : `<div class="bm"><a class="btn pri" href="./tien-ich-bccp.zip" download>${ic('down')}Tải tiện ích</a></div>
-  <ol class="bmo"><li>Bấm <b>Tải tiện ích</b>, giải nén file zip ra một thư mục cố định (VD: Tài liệu\\tien-ich-bccp). Không xoá thư mục này.</li><li>Mở trang <b>chrome://extensions</b> (Edge: <b>edge://extensions</b>, Cốc Cốc: <b>coccoc://extensions</b>).</li><li>Bật <b>Chế độ dành cho nhà phát triển</b> (Developer mode).</li><li>Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục vừa giải nén.</li><li>Tải lại trang Đốc đơn (F5). Thẻ này chuyển sang "đã cài" là xong.</li></ol>`}</div>`;
+  const on = hasExt(), old = on && !canTrace();
+  const steps = `<ol class="bmo"><li>Bấm <b>Tải tiện ích</b>, giải nén file zip ra một thư mục cố định (VD: Tài liệu\\tien-ich-bccp). Không xoá thư mục này.</li><li>Mở trang <b>chrome://extensions</b> (Edge: <b>edge://extensions</b>, Cốc Cốc: <b>coccoc://extensions</b>).</li><li>Bật <b>Chế độ dành cho nhà phát triển</b> (Developer mode).</li><li>Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục vừa giải nén.</li><li>Tải lại trang Đốc đơn (F5). Thẻ này chuyển sang "đã cài" là xong.</li></ol>`;
+  const upd = `<ol class="bmo"><li>Bấm <b>Tải bản mới</b>, giải nén <b>đè lên đúng thư mục</b> tiện ích cũ (chọn Thay thế tất cả).</li><li>Mở <b>chrome://extensions</b>, bấm nút tải lại ↻ ở thẻ "Đốc đơn".</li><li>Tải lại trang Đốc đơn (F5).</li></ol>`;
+  return `<div class="card mt d-only"><div class="ch"><span class="step${on && !old ? ' done' : ''}">${ic(on && !old ? 'check' : 'down', 'width:16px;height:16px')}</span><div><h2>Tiện ích bccp cho Đốc đơn${on ? ' <small class="hint">bản ' + esc(extVer()) + '</small>' : ''}</h2><p>${old ? 'Máy này đang dùng tiện ích bản cũ. Cập nhật lên bản 1.1 để dùng nút <b>Tra bccp</b>: app tự tra lại vận đơn trên trang Định vị và cập nhật trạng thái.' : on ? 'Máy này đã cài tiện ích. Bấm <b>Tra bccp</b> ở mỗi đơn để app tự tra lại trên trang Định vị bccp và cập nhật trạng thái; hoặc tra xong trên bccp rồi bấm <b>Lấy dữ liệu</b>.' : 'Cài 1 lần trên máy tính (Chrome, Edge, Cốc Cốc). Sau đó bấm <b>Tra bccp</b> ở mỗi đơn là app tự tra lại trên bccp và cập nhật trạng thái.'}</p></div></div>
+  ${on && !old ? '' : `<div class="bm"><a class="btn pri" href="./tien-ich-bccp.zip" download>${ic('down')}${old ? 'Tải bản mới' : 'Tải tiện ích'}</a></div>${old ? upd : steps}`}</div>`;
 }
 async function grabData() {
   if (hasExt()) {
@@ -1593,6 +1599,98 @@ async function grabData() {
   if (t === null) { const r = $('raw'); r.focus(); toast('Trình duyệt chưa cho đọc bộ nhớ tạm. Hãy bấm Ctrl+V (điện thoại: chạm giữ → Dán) vào ô, rồi bấm Tự điền.', 1); return }
   if (!/[A-Z]{2}\d{9}[A-Z]{2}/i.test(t)) { toast('Chưa có kết quả tra cứu trong bộ nhớ tạm. Trên bccp bấm Ctrl+A rồi Ctrl+C, quay lại bấm Lấy dữ liệu. Muốn bấm 1 lần là tự lấy: cài tiện ích ở mục Tôi.', 1); return }
   fillFrom(t);
+}
+
+/* ============ TRA LẠI VẬN ĐƠN TRÊN TRANG ĐỊNH VỊ BCCP ============
+   Có tiện ích bản 1.1 trở lên (máy tính): tiện ích mở trang Định vị bằng phiên đăng nhập bccp của nhân viên, điền mã, bấm tra cứu,
+   đọc kết quả về; app so với lần trước, có trạng thái mới thì tự cập nhật đơn.
+   Không có tiện ích (điện thoại): app chép mã vận đơn và mở trang Định vị, nhân viên dán mã, tra cứu rồi bấm "Lấy dữ liệu"/"Gửi sang Đốc đơn". */
+const TRACE_URL = 'https://bccp.vnpost.vn/BCCP.aspx?act=Trace';
+const extVer = () => document.documentElement.dataset.ddExt || '';
+const canTrace = () => !!extVer() && extVer().localeCompare('1.1.0', undefined, { numeric: true }) >= 0;
+function extTrace(code) {
+  return new Promise(res => {
+    const id = Math.random().toString(36).slice(2), to = setTimeout(() => { window.removeEventListener('message', on); res({ ok: false, error: 'TIMEOUT' }) }, 50000);
+    function on(e) { if (e.source === window && e.data && e.data.type === 'DD_TRACE_RES' && e.data.id === id) { clearTimeout(to); window.removeEventListener('message', on); res(e.data.res || { ok: false }) } }
+    window.addEventListener('message', on); window.postMessage({ type: 'DD_TRACE_REQ', id, code }, location.origin);
+  });
+}
+const TRACE_ERR = {
+  NEED_LOGIN: 'Trang bccp đang yêu cầu đăng nhập. Đã mở tab bccp: hãy đăng nhập, rồi bấm Tra bccp lại.',
+  NO_INPUT: 'Không thấy ô nhập mã trên trang Định vị bccp. Đã mở tab bccp để bạn kiểm tra.',
+  NO_RESULT: 'bccp không trả kết quả cho vận đơn này.', TIMEOUT_BCCP: 'bccp phản hồi quá lâu, hãy thử lại sau.',
+  RELOAD: 'Tiện ích vừa được cập nhật, hãy tải lại trang Đốc đơn (F5) rồi bấm lại.', TIMEOUT: 'Tiện ích không phản hồi, hãy tải lại trang Đốc đơn (F5) rồi bấm lại.'
+};
+// Gộp kết quả tra cứu mới vào đơn đã lưu; có thay đổi thì lưu lên máy chủ
+async function applyTrace(o, text) {
+  const { r } = parsePaste(text);
+  if (r.MaVanDon !== o.MaVanDon) throw new Error('Kết quả trên bccp không phải vận đơn ' + o.MaVanDon);
+  const m = Object.assign({}, o);
+  for (const k in r) if (r[k] !== '' && r[k] != null && k !== '_ttMoi') m[k] = r[k];
+  const moiBccp = !!r.TrangThaiBCCP && r.TrangThaiBCCP !== (o.TrangThaiBCCP || '');
+  if (moiBccp && r._ttMoi) { m.TrangThai = r._ttMoi; m._ttMoi = r._ttMoi }
+  const keys = ['TrangThaiBCCP', 'DienBienSau', 'BuuTaPhat', 'SdtBuuTa', 'TrangThai'];
+  if (!keys.some(k => String(m[k] || '') !== String(o[k] || ''))) return { moi: false, o };
+  const saved = await call('saveOrder', m); upsert(saved);
+  return { moi: moiBccp, tu: o.TrangThai, sang: saved.TrangThai, bccp: r.TrangThaiBCCP, o: saved };
+}
+const traceMsg = (o, x) => x.moi
+  ? `${o.MaVanDon}: bccp có trạng thái mới “${x.bccp}”` + (x.sang !== x.tu ? `, đơn chuyển từ “${x.tu}” sang “${x.sang}”.` : '.')
+  : `${o.MaVanDon}: bccp chưa có trạng thái mới${o.TrangThaiBCCP ? ' (vẫn là “' + o.TrangThaiBCCP + '”)' : ''}.`;
+async function traceFallback(o) {
+  const ok = await copyText(o.MaVanDon);
+  window.open(TRACE_URL, 'bccp');
+  S.draft = Object.assign(blankDraft(), o, { _ndCustom: !!o.NoiDung }); S.parseInfo = ''; if (S.view !== 'compose') go('compose'); else render();
+  toast(`${ok ? 'Đã chép mã ' + o.MaVanDon + ' và mở' : 'Đã mở'} trang Định vị bccp. Dán mã vào ô tra cứu, bấm tra cứu, rồi quay lại bấm “Lấy dữ liệu” để cập nhật.` + (extVer() && !canTrace() ? ' Cập nhật tiện ích lên bản 1.1 (mục Tôi) để app tự tra.' : ''), 1);
+}
+function busyBtn(b, on, label) { if (!b) return; b.disabled = on; if (on) { b.dataset.l = b.innerHTML; b.innerHTML = `${ic('clock', 'width:16px;height:16px')}${label}` } else if (b.dataset.l) b.innerHTML = b.dataset.l }
+async function traceOrder(o, b) {
+  if (!o || !o.MaVanDon) return;
+  if (!canTrace()) return traceFallback(o);
+  busyBtn(b, true, 'Đang tra…');
+  try {
+    const r = await extTrace(o.MaVanDon);
+    if (!r.ok) return toast(TRACE_ERR[r.error] || ('Không tra được trên bccp: ' + r.error), 1);
+    const x = await applyTrace(o, r.text);
+    toast(traceMsg(o, x), x.moi ? 0 : 0); render();
+  } catch (e) { toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
+  finally { busyBtn(b, false) }
+}
+// Trong màn soạn tin: tra lại rồi điền như khi bấm "Lấy dữ liệu"; đơn đã lưu thì tự lưu trạng thái mới
+async function traceDraft(b) {
+  readDraft(); const o = S.draft; if (!o || !o.MaVanDon) return;
+  if (!canTrace()) return traceFallback(Object.assign({}, o));
+  busyBtn(b, true, 'Đang tra…');
+  const r = await extTrace(o.MaVanDon).catch(e => ({ ok: false, error: String(e) }));
+  busyBtn(b, false);
+  if (!r.ok) return toast(TRACE_ERR[r.error] || ('Không tra được trên bccp: ' + r.error), 1);
+  const truoc = { tt: o.TrangThai, bccp: o.TrangThaiBCCP };
+  fillFrom(r.text);
+  const moi = S.draft.TrangThaiBCCP && S.draft.TrangThaiBCCP !== truoc.bccp;
+  if (S.draft.ID && moi) { try { await saveDraft(true); render() } catch (e) { return toast(String(e.message || e), 1) } }
+  toast(traceMsg(S.draft, { moi, bccp: S.draft.TrangThaiBCCP, tu: truoc.tt, sang: S.draft.TrangThai }) + (moi && S.draft.ID ? ' Đã lưu.' : ''));
+}
+// Tra lại lần lượt các đơn đang đốc trong danh sách đang xem
+function traceAllBtn(list) {
+  if (!canTrace()) return '';
+  const n = (list || []).filter(o => o.TrangThai === 'Đang đốc' && o.MaVanDon).length; if (!n) return '';
+  return S.tracing ? `<button class="btn" data-a="traceStop">${ic('clock')}Đang tra ${S.tracing.i}/${S.tracing.n} · Dừng</button>` : `<button class="btn acc" data-a="traceAll" title="Tra lại trên bccp tất cả đơn đang đốc trong danh sách">${ic('search')}Tra bccp ${n} đơn đang đốc</button>`;
+}
+async function traceAll() {
+  if (S.tracing || !canTrace()) return;
+  const src = S.view === 'mine' && !isMgr() ? S.orders.filter(o => match(o, S.filter || {})) : (S.allOrders || S.orders);
+  const list = src.filter(o => o.TrangThai === 'Đang đốc' && o.MaVanDon);
+  S.tracing = { i: 0, n: list.length, moi: [], loi: 0 }; render();
+  for (const o0 of list) {
+    if (!S.tracing || S.tracing.stop) break;
+    S.tracing.i++; render();
+    const o = (S.allOrders || []).find(x => x.ID === o0.ID) || S.orders.find(x => x.ID === o0.ID) || o0;
+    const r = await extTrace(o.MaVanDon);
+    if (!r.ok) { if (r.error === 'NEED_LOGIN' || r.error === 'NO_INPUT' || r.error === 'RELOAD' || r.error === 'TIMEOUT') { S.tracing.err = TRACE_ERR[r.error]; S.tracing.i--; break } S.tracing.loi++; continue }
+    try { const x = await applyTrace(o, r.text); if (x.moi) S.tracing.moi.push(traceMsg(o, x)) } catch (e) { S.tracing.loi++ }
+  }
+  const t = S.tracing; S.tracing = null; render();
+  if (t) toast((t.err ? 'Dừng giữa chừng. ' + t.err + ' ' : '') + `Đã tra ${t.i}/${t.n} đơn: ${t.moi.length} đơn có trạng thái mới${t.loi ? ', ' + t.loi + ' đơn không tra được' : ''}.` + (t.moi.length ? ' ' + t.moi.slice(0, 3).join(' ') : ''), !!t.err);
 }
 /* ============ SỰ KIỆN ============ */
 document.addEventListener('submit', async e => {
@@ -1687,6 +1785,7 @@ document.addEventListener('click', async e => {
     try { const saved = o.ID ? o : await saveDraft(true); if (saved) { const x = await call('markSent', saved.ID, i, sendInfo(i, 'Sao chép')); Object.assign(o, x); upsert(x); S.stats = null; renderMsgs() } } catch (x) {}
     return;
   }
+  if (d.trace) { const o = S.orders.find(x => x.ID === d.trace) || (S.allOrders || []).find(x => x.ID === d.trace); traceOrder(o, e.target.closest('[data-trace]')); return }
   if (d.open) { const o = S.orders.find(x => x.ID === d.open) || (S.allOrders || []).find(x => x.ID === d.open); if (o) { S.draft = Object.assign(blankDraft(), o, { _ndCustom: !!o.NoiDung }); S.parseInfo = ''; go('compose') } return }
   if (d.del) { if (d.sure) { await call('deleteOrder', d.del); S.orders = S.orders.filter(o => o.ID !== d.del); if (S.allOrders) S.allOrders = S.allOrders.filter(o => o.ID !== d.del); S.stats = null; toast('Đã xoá đơn'); render() } else { d.sure = 1; b.textContent = 'Bấm lần nữa để xoá'; b.classList.remove('ghost') } return }
   if (d.suptab) { S.supTab = d.suptab; return render() }
@@ -1747,6 +1846,9 @@ document.addEventListener('click', async e => {
     case 'a2Copy': { const ok = await copyText(location.href.split('#')[0]); toast(ok ? 'Đã chép link. Dán vào Safari/Chrome để mở.' : 'Không chép được, hãy chép link trên thanh địa chỉ.', !ok); break }
     case 'a2Install': { const ev = A2.ev; if (!ev) { a2Show(true); break } A2.ev = null; a2Hide(); try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') ls.set('dd_a2hs_done', true); else ls.set('dd_a2hs_until', Date.now() + 3 * 864e5) } catch (x) { a2Show(true) } break }
     case 'callBT': case 'zaloBT': { const p = normPhone(($('f_SdtBuuTa') || {}).value); if (!/^0\d{9,10}$/.test(p)) { toast('Chưa có số điện thoại bưu tá', 1); break } if (d.a === 'callBT') launchApp('tel:' + p); else chatApp('zalo', zaloPhone(p)); break }
+    case 'traceDraft': traceDraft(e.target.closest('button')); break;
+    case 'traceAll': traceAll(); break;
+    case 'traceStop': if (S.tracing) S.tracing.stop = true; break;
     case 'bgSuggest': { const el = $('cf_anh'); if (!el) break; const set = +d.set || 0; el.value = BG_SETS[set].join('\n'); el.dispatchEvent(new Event('input', { bubbles: true })); toast('Đã điền ' + BG_SETS[set].length + ' ảnh ' + (set ? 'Bưu điện Việt Nam' : 'giao hàng') + '. Bấm Lưu cấu hình để áp dụng.'); break }
     case 'bmCopy': { const ok = await copyText(bookmarklet()); toast(ok ? 'Đã chép mã nút. Làm tiếp theo hướng dẫn bên dưới.' : 'Không chép được mã nút', !ok); break }
     case 'grab': grabData(); break;
