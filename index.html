@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbymtTT9hEgd2Xoo8TW2Ks1Su_km7vCXr8O8uyssj722Swwj69nRd8KOr0RnBs5QMxJl/exec";window.DD_BUILD = "2d33923c64";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbymtTT9hEgd2Xoo8TW2Ks1Su_km7vCXr8O8uyssj722Swwj69nRd8KOr0RnBs5QMxJl/exec";window.DD_BUILD = "1041e05087";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2015,6 +2015,13 @@ const txTitle = s => s.replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
 const tenDonVi = x => { const m = String(x.DonVi || '').trim().match(/^(bưu điện)\s+(thị xã|thành phố|xã|huyện|phường|tỉnh)?\s*(.*)$/i); return m ? ['Bưu điện', (m[2] || '').toLowerCase(), txTitle(m[3].toLowerCase())].filter(Boolean).join(' ') : txTitle(String(x.DonVi || '').toLowerCase()) };
 function ngayDai(iso, diaDanh) { const [y, m, d] = String(iso || '').split('-'); return y ? `${diaDanh ? diaDanh + ', ' : ''}ngày ${d} tháng ${m} năm ${y}` : '' }
 const ngayNgan = iso => { const [y, m, d] = String(iso || '').split('-'); return y ? `${d}/${m}/${y}` : '' };
+// Tên KH dài: thu nhỏ chữ để không quá 2 dòng (đo bằng chữ Times New Roman, cột rộng khoảng 41 mm)
+function tenKhSz(t, base = 11) {
+  const c = tenKhSz.c || (tenKhSz.c = document.createElement('canvas').getContext('2d')), W = 40 * 96 / 25.4;
+  const lines = sz => { c.font = `${sz * 96 / 72}px 'Times New Roman', 'Liberation Serif', Times, serif`; let n = 1, cur = ''; for (const w of String(t || '').split(/\s+/).filter(Boolean)) { const nx = cur ? cur + ' ' + w : w; if (c.measureText(nx).width <= W || !cur) cur = nx; else { n++; cur = w } if (c.measureText(cur).width > W) n += Math.floor(c.measureText(cur).width / W) } return n };
+  for (const sz of [base, 10.5, 10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5]) if (lines(sz) <= 2) return sz;
+  return 6.5;
+}
 const soVN = v => { const s = String(v ?? '').trim(); return /^-?\d+(\.\d+)?$/.test(s) && s.length < 16 && !/^0\d/.test(s) ? Number(s).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) : s };
 
 function viewTxkh() {
@@ -2077,7 +2084,7 @@ function txPages(d, mode) {
   const p3 = `<p class="b c3">${e(d.CapTren)}</p><p class="b u c3">${e(d.DonVi)}</p><p class="c b tt1">${e(tieu)}</p>
   <table class="g k"><tr><th rowspan="2" style="width:4%">TT</th><th rowspan="2" style="width:10%"></th><th colspan="6">Thông tin của khách hàng (Đơn vị bổ sung lại thông tin nếu thay đổi)</th></tr>
   <tr><th style="width:17%">Tên KH</th><th style="width:22%">Địa chỉ</th><th style="width:12%">Chủ quản</th><th style="width:10%">SĐT</th><th style="width:11%">${e(kh.cotG || 'Doanh thu')}</th><th>Ghi chú</th></tr>
-  ${kh.rows.length ? kh.rows.map(r => `<tr><td class="c">${e(r[0])}</td><td>${e(r[1])}</td><td>${e(r[2])}</td><td>${e(r[3])}</td><td>${e(r[4])}</td><td class="c">${e(r[5])}</td><td class="r">${e(soVN(r[6]))}</td><td>${e(r[7])}</td></tr>`).join('') : `<tr><td colspan="8" class="c i">Chưa có danh sách khách hàng. Hãy import file Excel của tuần.</td></tr>`}</table>
+  ${kh.rows.length ? kh.rows.map(r => `<tr><td class="c">${e(r[0])}</td><td>${e(r[1])}</td><td${tenKhSz(r[2]) < 11 ? ` style="font-size:${tenKhSz(r[2])}pt"` : ''}>${e(r[2])}</td><td>${e(r[3])}</td><td>${e(r[4])}</td><td class="c">${e(r[5])}</td><td class="r">${e(soVN(r[6]))}</td><td>${e(r[7])}</td></tr>`).join('') : `<tr><td colspan="8" class="c i">Chưa có danh sách khách hàng. Hãy import file Excel của tuần.</td></tr>`}</table>
   <table class="ky"><tr><td></td><td><p class="c b">${e(d.ChucVuKy)}</p><p class="kyc">&nbsp;</p><p class="c b">${e(String(d.NguoiKy || '').toUpperCase())}</p></td></tr></table>`;
   if (word) return `<div class="WordSection1">${p1}${br}${p2}</div>${sec}<div class="WordSection2">${p3}</div>`;
   return `<div class="pg port">${p1}</div><div class="pg port">${p2}</div><div class="pg land">${p3}</div>`;
@@ -2092,7 +2099,7 @@ function txDoc(d, mode) {
   const word = mode === 'word';
   const pageCss = word
     ? `@page WordSection1{size:595.3pt 841.9pt;margin:2cm 1.5cm 2cm 2.5cm}div.WordSection1{page:WordSection1}@page WordSection2{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:1.5cm 1.5cm 1.5cm 1.5cm}div.WordSection2{page:WordSection2}`
-    : `@page port{size:A4 portrait;margin:1.5cm 1.5cm 1.5cm 2.5cm}@page land{size:A4 landscape;margin:1.5cm}.pg{break-after:page}.pg:last-child{break-after:auto}.port{page:port}.land{page:land}.g tr{break-inside:avoid}`;
+    : `@page port{size:A4 portrait;margin:20mm 15mm 20mm 30mm}@page land{size:A4 landscape;margin:1.5cm}.pg{break-after:page}.pg:last-child{break-after:auto}.port{page:port}.land{page:land}.g tr{break-inside:avoid}`;
   return `<!DOCTYPE html><html${word ? " xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'" : ' lang="vi"'}><head><meta charset="utf-8"><title>Phân giao TXKH BCCP tuần ${esc(d.Tuan || '')}</title>${word ? '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' : ''}<style>${pageCss}${TX_CSS}</style></head><body>${txPages(d, mode)}</body></html>`;
 }
 const txFileName = (d, ext) => `Phan-giao-TXKH-BCCP-tuan-${String(d.Tuan || '').replace(/\D+/g, '-').replace(/^-|-$/g, '') || 'moi'}.${ext}`;
@@ -2126,15 +2133,15 @@ function txDocx(d) {
   const x = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // r: chữ hoặc [{t,b,i,u}]; o: {al, b, i, u, ind, sz, af, bf}
   const run = (t, o) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.i ? '<w:i/>' : ''}${o.u ? '<w:u w:val="single"/>' : ''}${o.sz ? `<w:sz w:val="${o.sz * 2}"/><w:szCs w:val="${o.sz * 2}"/>` : ''}</w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
-  const P = (r, o = {}) => `<w:p><w:pPr><w:spacing w:before="${o.bf || 0}" w:after="${o.af ?? 40}" w:line="${o.ln || 276}" w:lineRule="auto"/>${o.ind ? '<w:ind w:firstLine="680"/>' : ''}<w:jc w:val="${o.al || 'left'}"/></w:pPr>${(Array.isArray(r) ? r : [{ t: r }]).map(y => run(y.t, Object.assign({}, o, y))).join('')}</w:p>`;
+  const P = (r, o = {}) => `<w:p><w:pPr>${o.pbb ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="${o.bf || 0}" w:after="${o.af ?? 40}" w:line="${o.ln || 276}" w:lineRule="auto"/>${o.ind ? '<w:ind w:firstLine="680"/>' : ''}<w:jc w:val="${o.al || 'left'}"/></w:pPr>${(Array.isArray(r) ? r : [{ t: r }]).map(y => run(y.t, Object.assign({}, o, y))).join('')}</w:p>`;
   const cell = (w, body, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}${o.vm ? `<w:vMerge${o.vm === 'start' ? ' w:val="restart"' : ''}/>` : ''}<w:vAlign w:val="${o.top ? 'top' : 'center'}"/></w:tcPr>${body || '<w:p/>'}</w:tc>`;
   const tbl = (ws, rows, border, hdr = 0) => `<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${border ? '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('') + '</w:tblBorders>' : ''}<w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((r, i) => `<w:tr>${i < hdr ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${r}</w:tr>`).join('')}</w:tbl>`;
   const kh = d.KhachHang || { rows: [] }, ten = tenDonVi(d), c = { al: 'center' }, j = { al: 'both', ind: 1 };
-  const W1 = 9637; // khổ dọc: 210mm - 25mm - 15mm
-  const head = tbl([3900, 5737], [cell(3900, P(d.CapTren, Object.assign({ sz: 12 }, c)) + P(d.DonVi, Object.assign({ sz: 12, b: 1, u: 1 }, c)) + P('Số: ' + d.SoQD, Object.assign({ sz: 12, bf: 120 }, c))) +
-    cell(5737, P('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', Object.assign({ sz: 12, b: 1 }, c)) + P('Độc lập – Tự do – Hạnh phúc', Object.assign({ sz: 13, b: 1, u: 1 }, c)) + P(ngayDai(d.NgayQD, d.DiaDanh) + '.', Object.assign({ sz: 13, i: 1, bf: 120 }, c)))]);
+  const W1 = 9355; // khổ dọc: 210mm - 30mm - 15mm (lề theo Nghị định 30/2020/NĐ-CP)
+  const head = tbl([3800, 5555], [cell(3800, P(d.CapTren, Object.assign({ sz: 12 }, c)) + P(d.DonVi, Object.assign({ sz: 12, b: 1, u: 1 }, c)) + P('Số: ' + d.SoQD, Object.assign({ sz: 12, bf: 120 }, c))) +
+    cell(5555, P('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', Object.assign({ sz: 12, b: 1 }, c)) + P('Độc lập – Tự do – Hạnh phúc', Object.assign({ sz: 13, b: 1, u: 1 }, c)) + P(ngayDai(d.NgayQD, d.DiaDanh) + '.', Object.assign({ sz: 13, i: 1, bf: 120 }, c)))]);
   const dieu2 = ['- Là bộ phận trực thuộc doanh nghiệp cung cấp dịch vụ bưu chính, đảm nhiệm vai trò cầu nối giữa khách hàng và Bưu điện.', '- Xử lý yêu cầu, giải đáp thắc mắc và hỗ trợ khách hàng trong quá trình sử dụng dịch vụ bưu chính, chuyển phát nhanh.', '- Chịu trách nhiệm hỗ trợ, tổng hợp kết quả rà soát khách hàng tại từng địa bàn do đơn vị phân công phụ trách theo định kỳ hàng tuần.', '- Chịu trách nhiệm tổng hợp kết quả rà soát khách hàng, ký hợp đồng; báo cáo Giám đốc đơn vị định kỳ hàng tuần, hàng tháng.', '- Chịu trách nhiệm về việc thực hiện kế hoạch của Nhân viên bán hàng tại địa bàn được giao phụ trách trước Giám đốc đơn vị.'];
-  const ky = (left, name) => tbl([4818, 4819], [cell(4818, left, { top: 1 }) + cell(4819, P(d.ChucVuKy, Object.assign({ b: 1 }, c)) + P('', { af: 900 }) + P(name, Object.assign({ b: 1 }, c)), { top: 1 })]);
+  const ky = (left, name) => tbl([4677, 4678], [cell(4677, left, { top: 1 }) + cell(4678, P(d.ChucVuKy, Object.assign({ b: 1 }, c)) + P('', { af: 900 }) + P(name, Object.assign({ b: 1 }, c)), { top: 1 })]);
   const p1 = head + P('QUYẾT ĐỊNH', Object.assign({ b: 1, bf: 280 }, c)) + P('(Về việc phân giao TXKH BCCP tuần)', Object.assign({ i: 1 }, c)) + P(`${d.ChucVuKy} ${String(d.DonVi || '').toUpperCase()}`, Object.assign({ b: 1, bf: 160, af: 160 }, c)) +
     ['Căn cứ Quyết định số 536/QĐ-TCCB ngày 18/05/2017 của Tổng Giám đốc TCT Bưu chính Việt Nam. V/v Thành lập Bưu điện huyện Thiệu Hóa đơn vị kinh tế trực thuộc Bưu điện tỉnh Thanh Hóa;', 'Căn cứ chức năng nhiệm vụ, quyền hạn được Giám đốc Bưu điện tỉnh giao cho Giám đốc các Bưu điện huyện, thị, Thành phố;', 'Căn cứ kế hoạch tiếp xúc TXKH BCCP tuần;', 'Căn cứ nhu cầu công tác và khả năng cán bộ.'].map(t => P(t, Object.assign({ i: 1 }, j))).join('') +
     P('QUYẾT ĐỊNH:', Object.assign({ b: 1, bf: 160, af: 160 }, c)) +
@@ -2142,20 +2149,19 @@ function txDocx(d) {
     P([{ t: 'Điều 2: ', b: 1 }, { t: 'Chức năng, nhiệm vụ của Tổ TXKH BCCP:' }], j) + dieu2.map(t => P(t, j)).join('') +
     P([{ t: 'Điều 3: ', b: 1 }, { t: 'Quyết định này có hiệu lực thi hành kể từ ngày ký ban hành; Các ông (bà) Tổ trưởng các tổ sản xuất trực thuộc và các ông (bà) có tên nêu tại Điều 1 chịu trách nhiệm thi hành quyết định này ./.' }], j) +
     ky(P('Nơi nhận:', { b: 1, i: 1, sz: 12 }) + ['- Như điều 3 (Để th/hiện);', '- Bưu điện tỉnh (Để b/cáo);', '- Lưu đơn vị.'].map(t => P(t, { sz: 11, af: 0 })).join(''), d.NguoiKy);
-  const pb = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-  const w2 = [700, 2700, 1700, 2737, 1800];
-  const p2 = P('DANH SÁCH THÀNH VIÊN TỔ TXKH DỊCH VỤ BCCP', Object.assign({ b: 1, bf: 120 }, c)) + P(`(Kèm theo quyết định số ${d.SoQD}, ngày ${ngayNgan(d.NgayQD)})`, Object.assign({ i: 1, af: 200 }, c)) +
+  const w2 = [680, 2620, 1650, 2655, 1750];
+  const p2 = P('DANH SÁCH THÀNH VIÊN TỔ TXKH DỊCH VỤ BCCP', Object.assign({ b: 1, bf: 120, pbb: 1 }, c)) + P(`(Kèm theo quyết định số ${d.SoQD}, ngày ${ngayNgan(d.NgayQD)})`, Object.assign({ i: 1, af: 200 }, c)) +
     tbl(w2, [['TT', 'Họ và tên', 'Điện thoại', 'Chức danh, bộ phận công tác', 'Ghi chú'].map((t, k) => cell(w2[k], P(t, Object.assign({ b: 1, af: 0 }, c)))).join(''),
       ...(d.ThanhVien || []).map((m, i) => [String(i + 1), m.HoTen, m.DienThoai, m.ChucDanh, m.GhiChu].map((t, k) => cell(w2[k], P(t, { al: k === 0 || k === 2 ? 'center' : 'left', af: 0 }))).join(''))], 1, 1);
-  const sect1 = `<w:p><w:pPr><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="851" w:bottom="1134" w:left="1418" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:pPr></w:p>`;
+  const sect1 = `<w:p><w:pPr><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="851" w:bottom="1134" w:left="1701" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:pPr></w:p>`;
   const w3 = [560, 1420, 2500, 3100, 1800, 1300, 1400, 2056], s3 = { sz: 11, af: 0, ln: 240 };
   const tieu = kh.tieuDe || `DANH SÁCH KHÁCH HÀNG DỊCH VỤ BCCP CẦN TIẾP XÚC TUẦN ${d.Tuan || ''}`;
   const p3 = tbl([5000, 9136], [cell(5000, P(d.CapTren, Object.assign({ b: 1, af: 0 }, c)) + P(d.DonVi, Object.assign({ b: 1, u: 1 }, c))) + cell(9136, '')]) + P(tieu, Object.assign({ b: 1, bf: 200, af: 160 }, c)) +
     tbl(w3, [cell(w3[0], P('TT', Object.assign({ b: 1 }, c, s3)), { vm: 'start' }) + cell(w3[1], '', { vm: 'start' }) + cell(w3.slice(2).reduce((a, b) => a + b, 0), P('Thông tin của khách hàng (Đơn vị bổ sung lại thông tin nếu thay đổi)', Object.assign({ b: 1 }, c, s3)), { span: 6 }),
       cell(w3[0], '', { vm: 1 }) + cell(w3[1], '', { vm: 1 }) + ['Tên KH', 'Địa chỉ', 'Chủ quản', 'SĐT', kh.cotG || 'Doanh thu', 'Ghi chú'].map((t, k) => cell(w3[k + 2], P(t, Object.assign({ b: 1 }, c, s3)))).join(''),
-      ...(kh.rows.length ? kh.rows.map(r => r.map((t, k) => cell(w3[k], P(k === 6 ? soVN(t) : t, Object.assign({ al: k === 0 || k === 5 ? 'center' : k === 6 ? 'right' : 'left' }, s3)))).join('')) : [cell(w3.reduce((a, b) => a + b, 0), P('Chưa có danh sách khách hàng.', Object.assign({ i: 1 }, c, s3)), { span: 8 })])], 1, 2) +
+      ...(kh.rows.length ? kh.rows.map(r => r.map((t, k) => cell(w3[k], P(k === 6 ? soVN(t) : t, Object.assign({ al: k === 0 || k === 5 ? 'center' : k === 6 ? 'right' : 'left' }, s3, k === 2 ? { sz: tenKhSz(t) } : {})))).join('')) : [cell(w3.reduce((a, b) => a + b, 0), P('Chưa có danh sách khách hàng.', Object.assign({ i: 1 }, c, s3)), { span: 8 })])], 1, 2) +
     P('', { af: 120 }) + tbl([7068, 7068], [cell(7068, '') + cell(7068, P(d.ChucVuKy, Object.assign({ b: 1 }, c)) + P('', { af: 900 }) + P(String(d.NguoiKy || '').toUpperCase(), Object.assign({ b: 1 }, c)))]);
-  const body = p1 + pb + p2 + sect1 + p3 + `<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="851" w:right="851" w:bottom="851" w:left="851" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>`;
+  const body = p1 + p2 + sect1 + p3 + `<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="851" w:right="851" w:bottom="851" w:left="851" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>`;
   const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   const xml = s => new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + s);
   return zipStore([
@@ -2215,7 +2221,7 @@ const TX_PV_CSS = TX_CSS.replace(/(^|})\s*([^{}@]+)\{/g, (m, a, sel) => a + sel.
 document.head.insertAdjacentHTML('beforeend', `<style>${TX_PV_CSS}
 .txpv{background:#e5e7eb;border-radius:10px;padding:12px;display:grid;gap:12px;justify-items:center;overflow:hidden}
 .txpv .pg{background:#fff;color:#000;font-family:'Times New Roman',Times,serif;font-size:13pt;box-shadow:0 2px 10px rgba(0,0,0,.18);box-sizing:border-box}
-.txpv .pg.port{width:794px;min-height:1123px;padding:76px 57px 76px 94px}.txpv .pg.land{width:1123px;min-height:794px;padding:57px}
+.txpv .pg.port{width:794px;min-height:1123px;padding:76px 57px 76px 113px}.txpv .pg.land{width:1123px;min-height:794px;padding:57px}
 .txtv{width:100%;border-collapse:collapse}.txtv th{font-size:12.5px;text-align:left;color:var(--mut);padding:4px}.txtv td{padding:3px}.txtv input{min-width:120px}
 </style>`);
 document.addEventListener('input', e => {

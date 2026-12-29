@@ -1,8 +1,8 @@
 {
  "version": "2026.12.29-2",
- "build": "2d33923c64",
+ "build": "1041e05087",
  "date": "29/12/2026",
- "time": "cập nhật 09:57 29/12/2026",
+ "time": "cập nhật 10:13 29/12/2026",
  "notes": [
   "Mới: báo cáo “Phân giao TXKH BCCP tuần” (Quyết định, danh sách thành viên, danh sách khách hàng khổ ngang): import file Excel tuần để thay danh sách khách hàng, in / lưu PDF, tải file Word; quản trị cấp quyền xem hoặc sửa ở Tài khoản",
   "Mới: trang “Hỗ trợ đơn hàng nặng”: chỉ cần nhập địa chỉ mới, địa chỉ cũ và nội dung cần hỗ trợ, tin tự ra theo mẫu và sửa được; đính kèm ảnh kiện hàng (chụp hoặc chọn), trên điện thoại bấm “Gửi ảnh + tin” để gửi cả ảnh lẫn tin qua Zalo/Viber.",
